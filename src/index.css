@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #FAF9F5;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F3F1EA;
+  --color-border: #E5E0D5;
+  --color-forest: #1B4332;
+  --color-forest-hover: #143527;
+  --color-forest-soft: #EAF2EE;
+  --color-sage: #2D6A4F;
+  --color-wood: #C8A27A;
+  --color-wood-dark: #8B5E3C;
+  --color-sand: #EDE6DA;
+  --color-ink: #18201C;
+  --color-ink-muted: #55615B;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(27, 67, 50, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(27, 67, 50, 0.05) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
