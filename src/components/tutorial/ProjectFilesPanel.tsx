@@ -1,36 +1,56 @@
 import { Download, FileSpreadsheet, FileText, Layers } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import type { Project, ProjectFileItem } from '@/types/project'
+import { useUnitSystem } from '@/hooks/useUnitSystem'
+import { localizeMaterialCategory } from '@/i18n/dataLocalization'
+import { formatArea, formatLength } from '@/lib/units'
+import type { Project, ProjectFileItem, UnitSystem } from '@/types/project'
 
-function buildDemoFileContent(project: Project, file: ProjectFileItem): { content: string; mime: string; ext: string } {
+function buildDemoFileContent(
+  project: Project,
+  file: ProjectFileItem,
+  unit: UnitSystem,
+  lang: string,
+  disclaimer: string,
+): { content: string; mime: string; ext: string } {
   if (file.format === 'CSV') {
-    const header = 'Material,Categoria,Quantidade,Unidade,Dimensões,Observações\n'
+    const header = 'Material,Category,Quantity,Unit,Dimensions,Notes\n'
     const rows = project.materials
-      .map((m) => `"${m.name}","${m.category}",${m.quantity},"${m.unit}","${m.dimensions}","${m.notes}"`)
+      .map(
+        (m) =>
+          `"${m.name}","${localizeMaterialCategory(m.category, lang)}",${m.quantity},"${m.unit}","${m.dimensions}","${m.notes}"`,
+      )
       .join('\n')
     return { content: header + rows, mime: 'text/csv;charset=utf-8;', ext: 'csv' }
   }
 
   const lines = [
-    `FARMPLANS 3D — FICHA CONCEITUAL DE DEMONSTRAÇÃO`,
-    `Projeto: ${project.name}`,
-    `Categoria: ${project.categoryLabel}`,
-    `Capacidade recomendada: ${project.capacityLabel}`,
-    `Dimensões gerais: ${project.dimensions.lengthM.toFixed(2)} m × ${project.dimensions.widthM.toFixed(2)} m × ${project.dimensions.heightM.toFixed(2)} m`,
-    `Área construída: ${project.dimensions.areaM2.toFixed(2)} m²`,
+    `FARMPLANS 3D — ${project.name}`,
+    `${project.categoryLabel} | ${project.capacityLabel}`,
+    `${formatLength(project.dimensions.lengthM, unit)} × ${formatLength(project.dimensions.widthM, unit)} × ${formatLength(project.dimensions.heightM, unit)}`,
+    `${formatArea(project.dimensions.areaM2, unit)}`,
     ``,
-    `AVISO IMPORTANTE: Documento ilustrativo gerado pelo protótipo FarmPlans 3D.`,
-    `Os valores apresentados são conceituais e não substituem projeto executivo ou validação técnica.`,
+    disclaimer,
     ``,
-    `COMPONENTES:`,
+    `COMPONENTS:`,
     ...project.dimensions.components.map((c) => `- [${c.code}] ${c.name}: ${c.dimensionsM} (${c.material})`),
   ]
   return { content: lines.join('\n'), mime: 'text/plain;charset=utf-8;', ext: 'txt' }
 }
 
 export function ProjectFilesPanel({ project }: { project: Project }) {
+  const { unit } = useUnitSystem()
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language?.slice(0, 2) || 'pt'
+
   const handleDownload = (file: ProjectFileItem) => {
-    const { content, mime, ext } = buildDemoFileContent(project, file)
+    const { content, mime, ext } = buildDemoFileContent(
+      project,
+      file,
+      unit,
+      lang,
+      t('detail.disclaimer'),
+    )
     const blob = new Blob([content], { type: mime })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
@@ -43,8 +63,7 @@ export function ProjectFilesPanel({ project }: { project: Project }) {
   return (
     <div className="space-y-4">
       <div className="rounded-xl border border-[#E5E0D5] bg-[#F3F1EA] p-4 text-xs leading-relaxed text-[#55615B]">
-        Os arquivos abaixo simulam os entregáveis digitais de um catálogo comercial (listas de
-        materiais e fichas técnicas conceituais para download imediato em ambiente de demonstração).
+        {t('files.notice')}
       </div>
 
       <div className="space-y-3">
@@ -76,7 +95,7 @@ export function ProjectFilesPanel({ project }: { project: Project }) {
 
             <Button type="button" variant="outline" size="sm" onClick={() => handleDownload(file)}>
               <Download className="h-3.5 w-3.5" />
-              Baixar amostra
+              {t('files.download')}
             </Button>
           </div>
         ))}

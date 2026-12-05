@@ -1,12 +1,17 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { SearchX } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { CatalogFilters, type CatalogFilterState } from '@/components/catalog/CatalogFilters'
 import { ProjectCard } from '@/components/catalog/ProjectCard'
 import { PageLayout } from '@/components/layout/PageLayout'
 import { Button } from '@/components/ui/button'
+import { CATEGORIES } from '@/data/categories'
+import { PASTORAL_IMAGES, getAnimalIllustration } from '@/data/illustrations'
 import { PROJECTS } from '@/data/projects'
 import { useFavorites } from '@/hooks/useFavorites'
+import { useUnitSystem } from '@/hooks/useUnitSystem'
+import { localizeProject } from '@/i18n/dataLocalization'
 import type { CategoryId } from '@/types/project'
 
 type LocalFilters = Omit<CatalogFilterState, 'category' | 'onlyFavorites'>
@@ -22,7 +27,10 @@ const DEFAULT_LOCAL: LocalFilters = {
 export function CatalogPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const { favorites, favoritesCount, isFavorite, toggleFavorite } = useFavorites()
+  const { unit } = useUnitSystem()
   const [localFilters, setLocalFilters] = useState<LocalFilters>(DEFAULT_LOCAL)
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language?.slice(0, 2) || 'pt'
 
   const filters: CatalogFilterState = useMemo(
     () => ({
@@ -54,43 +62,89 @@ export function CatalogPage() {
 
   const filteredProjects = useMemo(() => {
     const q = filters.query.trim().toLowerCase()
-    return PROJECTS.filter((project) => {
-      if (filters.category !== 'all' && project.categoryId !== filters.category) return false
-      if (filters.animal !== 'all' && project.animalType !== filters.animal) return false
-      if (filters.capacity !== 'all' && project.capacitySize !== filters.capacity) return false
-      if (filters.construction !== 'all' && project.constructionType !== filters.construction) return false
-      if (filters.material !== 'all' && project.primaryMaterial !== filters.material) return false
-      if (filters.onlyFavorites && !favorites.includes(project.id)) return false
-      if (q) {
-        const haystack = [
-          project.name,
-          project.subtitle,
-          project.categoryLabel,
-          project.animalLabel,
-          project.primaryMaterialLabel,
-        ]
-          .join(' ')
-          .toLowerCase()
-        if (!haystack.includes(q)) return false
-      }
-      return true
-    })
-  }, [favorites, filters])
+    return PROJECTS.map((raw) => ({ raw, localized: localizeProject(raw, lang, unit) }))
+      .filter(({ raw, localized }) => {
+        if (filters.category !== 'all' && raw.categoryId !== filters.category) return false
+        if (filters.animal !== 'all' && raw.animalType !== filters.animal) return false
+        if (filters.capacity !== 'all' && raw.capacitySize !== filters.capacity) return false
+        if (filters.construction !== 'all' && raw.constructionType !== filters.construction) return false
+        if (filters.material !== 'all' && raw.primaryMaterial !== filters.material) return false
+        if (filters.onlyFavorites && !favorites.includes(raw.id)) return false
+        if (q) {
+          const haystack = [
+            raw.name,
+            raw.subtitle,
+            raw.categoryLabel,
+            raw.animalLabel,
+            raw.primaryMaterialLabel,
+            localized.subtitle,
+            localized.categoryLabel,
+            localized.animalLabel,
+            localized.primaryMaterialLabel,
+          ]
+            .join(' ')
+            .toLowerCase()
+          if (!haystack.includes(q)) return false
+        }
+        return true
+      })
+      .map(({ localized }) => localized)
+  }, [favorites, filters, lang, unit])
+
+  const activeAnimal = useMemo(() => {
+    if (filters.animal !== 'all') return filters.animal
+    if (filters.category !== 'all') {
+      return CATEGORIES.find((c) => c.id === filters.category)?.animalType ?? null
+    }
+    return null
+  }, [filters.animal, filters.category])
 
   return (
     <PageLayout>
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="mb-7 max-w-2xl">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#2D6A4F]">
-            Catálogo de projetos
-          </span>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-[#18201C] sm:text-4xl">
-            Explore estruturas rurais em 3D
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#55615B]">
-            Filtre por espécie, capacidade, método construtivo ou material principal. Cada projeto
-            inclui visualizador 3D completo, plantas cotadas e tutorial de montagem.
-          </p>
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+        <div className="mb-7 grid items-center gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#2D6A4F]">
+              {t('catalog.tag')}
+            </span>
+            <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#18201C] sm:text-4xl">
+              {t('catalog.title')}
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#55615B]">
+              {t('catalog.desc')}
+            </p>
+          </div>
+
+          <div className="lg:col-span-5">
+            {activeAnimal ? (
+              <div className="overflow-hidden rounded-2xl border border-[#DFD8C8] bg-white p-1.5 shadow-xs">
+                <img
+                  src={getAnimalIllustration(activeAnimal).src}
+                  alt={t('catalog.title')}
+                  style={{ objectPosition: getAnimalIllustration(activeAnimal).objectPosition }}
+                  className="h-36 w-full rounded-xl object-cover sm:h-40"
+                />
+              </div>
+            ) : (
+              <div className="grid grid-cols-4 gap-2 rounded-2xl border border-[#DFD8C8] bg-white p-2 shadow-xs">
+                {[
+                  PASTORAL_IMAGES.chickens,
+                  PASTORAL_IMAGES.pigs,
+                  PASTORAL_IMAGES.ducks,
+                  PASTORAL_IMAGES.rabbitsQuails,
+                ].map((src, idx) => (
+                  <img
+                    key={idx}
+                    src={src}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="h-24 w-full rounded-xl object-cover sm:h-28"
+                  />
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
         <CatalogFilters
@@ -107,14 +161,13 @@ export function CatalogPage() {
               <SearchX className="h-6 w-6" />
             </span>
             <h2 className="mt-4 font-display text-lg font-bold text-[#18201C]">
-              Nenhum projeto encontrado para estes filtros
+              {t('catalog.emptyTitle')}
             </h2>
             <p className="mt-1.5 max-w-md text-sm text-[#55615B]">
-              Tente ampliar sua busca ou remover combinações específicas de animal, capacidade e
-              material.
+              {t('catalog.emptyDesc')}
             </p>
             <Button type="button" className="mt-5" onClick={handleReset}>
-              Limpar todos os filtros
+              {t('catalog.clearAll')}
             </Button>
           </div>
         ) : (

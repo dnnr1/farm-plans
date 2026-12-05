@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, Box, Heart, Layers, Maximize2, Users } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useUnitSystem } from '@/hooks/useUnitSystem'
+import { localizeDifficulty } from '@/i18n/dataLocalization'
 import { formatDimensionsTriple } from '@/lib/units'
 import { cn } from '@/lib/utils'
 import type { Project } from '@/types/project'
@@ -16,6 +18,8 @@ interface ProjectCardProps {
 
 export function ProjectCard({ project, isFavorite, onToggleFavorite }: ProjectCardProps) {
   const { unit } = useUnitSystem()
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language?.slice(0, 2) || 'pt'
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-[#E5E0D5] bg-white shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-[#C8C0B0] hover:shadow-md">
@@ -27,16 +31,16 @@ export function ProjectCard({ project, isFavorite, onToggleFavorite }: ProjectCa
         <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
           <span className="inline-flex items-center gap-1 rounded-full bg-white/92 px-2.5 py-1 text-[11px] font-medium text-[#1B4332] shadow-xs backdrop-blur-xs">
             <Box className="h-3 w-3" />
-            Modelo 3D
+            {t('catalog.interactive3d')}
           </span>
           <Badge variant="wood" className="bg-white/92 backdrop-blur-xs">
-            {project.difficulty}
+            {localizeDifficulty(project.difficulty, lang)}
           </Badge>
         </div>
 
         <button
           type="button"
-          aria-label={isFavorite ? 'Remover dos favoritos' : 'Salvar nos favoritos'}
+          aria-label={isFavorite ? t('card.removeFav') : t('card.addFav')}
           onClick={() => onToggleFavorite(project.id)}
           className="absolute top-3 right-3 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#E5E0D5] bg-white/92 text-[#55615B] shadow-xs transition hover:scale-105 hover:bg-white"
         >
@@ -69,7 +73,7 @@ export function ProjectCard({ project, isFavorite, onToggleFavorite }: ProjectCa
           <div className="flex items-center justify-between gap-2">
             <dt className="inline-flex items-center gap-1.5 text-[#55615B]">
               <Users className="h-3.5 w-3.5 text-[#1B4332]" />
-              Capacidade
+              {t('card.capacity')}
             </dt>
             <dd className="font-medium text-[#18201C]">{project.capacityLabel}</dd>
           </div>
@@ -77,7 +81,7 @@ export function ProjectCard({ project, isFavorite, onToggleFavorite }: ProjectCa
           <div className="flex items-center justify-between gap-2">
             <dt className="inline-flex items-center gap-1.5 text-[#55615B]">
               <Maximize2 className="h-3.5 w-3.5 text-[#1B4332]" />
-              Dimensões
+              {t('card.dimensions')}
             </dt>
             <dd className="font-mono text-[11px] font-medium text-[#18201C]">
               {formatDimensionsTriple(
@@ -92,7 +96,7 @@ export function ProjectCard({ project, isFavorite, onToggleFavorite }: ProjectCa
           <div className="flex items-center justify-between gap-2">
             <dt className="inline-flex items-center gap-1.5 text-[#55615B]">
               <Layers className="h-3.5 w-3.5 text-[#1B4332]" />
-              Material
+              {t('card.material')}
             </dt>
             <dd className="font-medium text-[#18201C]">{project.primaryMaterialLabel}</dd>
           </div>
@@ -101,7 +105,7 @@ export function ProjectCard({ project, isFavorite, onToggleFavorite }: ProjectCa
         <div className="mt-4 pt-1">
           <Button asChild className="w-full justify-between">
             <Link to={`/projects/${project.slug}`}>
-              <span>Ver projeto</span>
+              <span>{t('card.viewProject')}</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>

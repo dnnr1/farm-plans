@@ -43,6 +43,7 @@ export interface CategoryInfo {
   englishTitle: string
   description: string
   animalType: AnimalType
+  modelKey: ModelKey
 }
 
 export interface BlueprintZone {

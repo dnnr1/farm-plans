@@ -1,6 +1,7 @@
 import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
+import { useTranslation } from 'react-i18next'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { Eye, EyeOff, Layers, RotateCcw, Ruler } from 'lucide-react'
@@ -85,7 +86,13 @@ function CameraRig({ projectId, preset, resetCount, span, centerY, autoRotate = 
   )
 }
 
-class ViewerErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
+interface ViewerBoundaryProps {
+  children: ReactNode
+  errorTitle: string
+  errorDesc: string
+}
+
+class ViewerErrorBoundary extends Component<ViewerBoundaryProps, { hasError: boolean }> {
   state = { hasError: false }
 
   static getDerivedStateFromError() {
@@ -95,9 +102,9 @@ class ViewerErrorBoundary extends Component<{ children: ReactNode }, { hasError:
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex h-full min-h-[320px] flex-col items-center justify-center rounded-2xl bg-[#F3F1EA] p-6 text-center text-sm text-[#55615B]">
-          <p className="font-medium text-[#18201C]">Visualizador 3D indisponível neste dispositivo</p>
-          <p className="mt-1">Consulte as plantas e cotas na aba Dimensões para explorar o projeto.</p>
+        <div className="flex h-full min-h-[300px] flex-col items-center justify-center rounded-2xl bg-[#F3F1EA] p-6 text-center text-sm text-[#55615B]">
+          <p className="font-medium text-[#18201C]">{this.props.errorTitle}</p>
+          <p className="mt-1">{this.props.errorDesc}</p>
         </div>
       )
     }
@@ -117,6 +124,7 @@ export function ProjectViewer3D({
   className,
 }: ProjectViewer3DProps) {
   const { unit } = useUnitSystem()
+  const { t } = useTranslation()
   const [interiorMode, setInteriorMode] = useState(false)
   const [exploded, setExploded] = useState(false)
   const [showDimensions, setShowDimensions] = useState(variant === 'detail')
@@ -141,60 +149,67 @@ export function ProjectViewer3D({
     <div
       className={cn(
         'relative overflow-hidden rounded-2xl border border-[#E5E0D5] bg-gradient-to-b from-[#EDF2EE] via-[#F5F3EC] to-[#E7E3D8]',
-        variant === 'hero' ? 'h-[360px] sm:h-[430px] lg:h-[480px]' : 'h-[400px] sm:h-[480px] lg:h-[600px]',
+        variant === 'hero'
+          ? 'h-[310px] sm:h-[410px] lg:h-[470px]'
+          : 'h-[350px] sm:h-[470px] lg:h-[580px]',
         className,
       )}
     >
-      {/* Top left badge */}
-      <div className="pointer-events-none absolute top-3.5 left-3.5 z-10 flex items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E0D5] bg-white/90 px-3 py-1 text-xs font-medium text-[#18201C] shadow-xs backdrop-blur-sm">
-          <span className="h-2 w-2 rounded-full bg-[#2D6A4F]" />
-          3D Interativo
-        </span>
-        {variant === 'detail' && interiorMode && (
-          <span className="rounded-full bg-[#1B4332] px-2.5 py-1 text-xs font-medium text-white shadow-xs">
-            Vista interna
+      {/* Responsive Top Overlay Row (Status Badges + Camera Presets) */}
+      <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E0D5] bg-white/90 px-2.5 py-1 text-[11px] font-medium text-[#18201C] shadow-xs backdrop-blur-sm sm:text-xs">
+            <span className="h-2 w-2 rounded-full bg-[#2D6A4F]" />
+            {t('viewer.interactive')}
           </span>
-        )}
-        {variant === 'detail' && exploded && (
-          <span className="rounded-full bg-[#8B5E3C] px-2.5 py-1 text-xs font-medium text-white shadow-xs">
-            Vista explodida
-          </span>
+          {variant === 'detail' && interiorMode && (
+            <span className="rounded-full bg-[#1B4332] px-2.5 py-1 text-[11px] font-medium text-white shadow-xs sm:text-xs">
+              {t('viewer.interior')}
+            </span>
+          )}
+          {variant === 'detail' && exploded && (
+            <span className="rounded-full bg-[#8B5E3C] px-2.5 py-1 text-[11px] font-medium text-white shadow-xs sm:text-xs">
+              {t('viewer.exploded')}
+            </span>
+          )}
+        </div>
+
+        {/* Camera preset bar available on phone, tablet & desktop */}
+        {variant === 'detail' && (
+          <div className="pointer-events-auto flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-[#E5E0D5] bg-white/90 p-1 shadow-xs backdrop-blur-sm">
+            {(
+              [
+                ['iso', t('viewer.perspective')],
+                ['front', t('viewer.front')],
+                ['side', t('viewer.side')],
+                ['top', t('viewer.top')],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => {
+                  setPreset(key)
+                  setResetCount((c) => c + 1)
+                }}
+                className={cn(
+                  'cursor-pointer whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium transition-colors sm:px-2.5 sm:py-1 sm:text-xs',
+                  preset === key
+                    ? 'bg-[#1B4332] text-white'
+                    : 'text-[#55615B] hover:bg-[#F3F1EA] hover:text-[#18201C]',
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         )}
       </div>
 
-      {/* Camera preset bar (detail) */}
-      {variant === 'detail' && (
-        <div className="absolute top-3.5 right-3.5 z-10 hidden items-center gap-1 rounded-full border border-[#E5E0D5] bg-white/90 p-1 shadow-xs backdrop-blur-sm sm:flex">
-          {(
-            [
-              ['iso', 'Perspectiva'],
-              ['front', 'Frontal'],
-              ['side', 'Lateral'],
-              ['top', 'Superior'],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => {
-                setPreset(key)
-                setResetCount((c) => c + 1)
-              }}
-              className={cn(
-                'rounded-full px-2.5 py-1 text-xs font-medium transition-colors',
-                preset === key
-                  ? 'bg-[#1B4332] text-white'
-                  : 'text-[#55615B] hover:bg-[#F3F1EA] hover:text-[#18201C]',
-              )}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
-
-      <ViewerErrorBoundary>
+      <ViewerErrorBoundary
+        errorTitle={t('viewer.errorTitle')}
+        errorDesc={t('viewer.errorDesc')}
+      >
         <Canvas
           shadows
           dpr={[1, 2]}
@@ -246,20 +261,20 @@ export function ProjectViewer3D({
         </Canvas>
       </ViewerErrorBoundary>
 
-      {/* Bottom controls */}
-      <div className="absolute inset-x-3.5 bottom-3.5 z-10 flex flex-wrap items-center justify-between gap-2">
-        <div className="hidden rounded-full border border-[#E5E0D5]/80 bg-white/85 px-3 py-1.5 text-[11px] text-[#55615B] backdrop-blur-sm md:block">
-          Arraste para girar · Scroll para zoom · Direito para mover
+      {/* Responsive Bottom Controls */}
+      <div className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex flex-wrap items-center justify-between gap-2">
+        <div className="hidden rounded-full border border-[#E5E0D5]/80 bg-white/85 px-3 py-1.5 text-[11px] text-[#55615B] backdrop-blur-sm xl:block">
+          {t('viewer.hint')}
         </div>
 
-        <div className="ml-auto flex flex-wrap items-center gap-1.5">
+        <div className="pointer-events-auto ml-auto flex flex-wrap items-center justify-end gap-1.5">
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E0D5] bg-white/95 px-3 py-1.5 text-xs font-medium text-[#18201C] shadow-xs transition hover:bg-[#F3F1EA]"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#E5E0D5] bg-white/95 px-2.5 py-1 text-[11px] font-medium text-[#18201C] shadow-xs transition hover:bg-[#F3F1EA] sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs"
           >
-            <RotateCcw className="h-3.5 w-3.5 text-[#1B4332]" />
-            Restaurar câmera
+            <RotateCcw className="h-3 w-3 text-[#1B4332] sm:h-3.5 sm:w-3.5" />
+            {t('viewer.resetCamera')}
           </button>
 
           {variant === 'detail' && project.hasInteriorView && (
@@ -267,14 +282,18 @@ export function ProjectViewer3D({
               type="button"
               onClick={() => setInteriorMode((v) => !v)}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium shadow-xs transition',
+                'inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium shadow-xs transition sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs',
                 interiorMode
                   ? 'border-[#1B4332] bg-[#1B4332] text-white'
                   : 'border-[#E5E0D5] bg-white/95 text-[#18201C] hover:bg-[#F3F1EA]',
               )}
             >
-              {interiorMode ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5 text-[#1B4332]" />}
-              {interiorMode ? 'Vista externa' : 'Vista interna'}
+              {interiorMode ? (
+                <EyeOff className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+              ) : (
+                <Eye className="h-3 w-3 text-[#1B4332] sm:h-3.5 sm:w-3.5" />
+              )}
+              {interiorMode ? t('viewer.viewExterior') : t('viewer.viewInterior')}
             </button>
           )}
 
@@ -283,14 +302,14 @@ export function ProjectViewer3D({
               type="button"
               onClick={() => setExploded((v) => !v)}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium shadow-xs transition',
+                'inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium shadow-xs transition sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs',
                 exploded
                   ? 'border-[#8B5E3C] bg-[#8B5E3C] text-white'
                   : 'border-[#E5E0D5] bg-white/95 text-[#18201C] hover:bg-[#F3F1EA]',
               )}
             >
-              <Layers className="h-3.5 w-3.5" />
-              Vista explodida
+              <Layers className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+              {t('viewer.explodedView')}
             </button>
           )}
 
@@ -299,14 +318,14 @@ export function ProjectViewer3D({
               type="button"
               onClick={() => setShowDimensions((v) => !v)}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium shadow-xs transition',
+                'inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium shadow-xs transition sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs',
                 showDimensions
                   ? 'border-[#2D6A4F] bg-[#EAF2EE] text-[#1B4332]'
                   : 'border-[#E5E0D5] bg-white/95 text-[#18201C] hover:bg-[#F3F1EA]',
               )}
             >
-              <Ruler className="h-3.5 w-3.5" />
-              Cotas
+              <Ruler className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+              {t('viewer.dimensions')}
             </button>
           )}
         </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Check, CheckCircle2, ChevronLeft, ChevronRight, Clock, Lightbulb } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { ProjectTutorial } from '@/types/project'
@@ -8,6 +9,7 @@ import { StepIllustration } from './StepIllustration'
 export function StepTutorial({ tutorial }: { tutorial: ProjectTutorial }) {
   const [activeIndex, setActiveIndex] = useState(0)
   const [completedSteps, setCompletedSteps] = useState<number[]>([])
+  const { t } = useTranslation()
 
   const step = tutorial.steps[activeIndex]
   const total = tutorial.steps.length
@@ -53,18 +55,18 @@ export function StepTutorial({ tutorial }: { tutorial: ProjectTutorial }) {
       </div>
 
       {/* Active Step Card */}
-      <div className="rounded-2xl border border-[#E5E0D5] bg-white p-5 shadow-xs">
+      <div className="rounded-2xl border border-[#E5E0D5] bg-white p-4 shadow-xs sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#2D6A4F]">
-              Etapa {step.stepNumber} de {total}
+              {t('tutorial.step')} {step.stepNumber} {t('tutorial.of')} {total}
             </span>
             <h4 className="mt-1 font-display text-lg font-bold text-[#18201C]">
               {step.title}
             </h4>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3F1EA] px-3 py-1 text-xs font-medium text-[#18201C]">
               <Clock className="h-3.5 w-3.5 text-[#1B4332]" />
               {step.duration}
@@ -80,7 +82,7 @@ export function StepTutorial({ tutorial }: { tutorial: ProjectTutorial }) {
               )}
             >
               <Check className="h-3.5 w-3.5" />
-              {isCompleted ? 'Concluída' : 'Marcar etapa'}
+              {isCompleted ? t('tutorial.complete') : t('tutorial.markStep')}
             </button>
           </div>
         </div>
@@ -95,7 +97,7 @@ export function StepTutorial({ tutorial }: { tutorial: ProjectTutorial }) {
 
             <div>
               <h5 className="text-xs font-semibold uppercase tracking-wider text-[#55615B]">
-                Materiais nesta etapa
+                {t('tutorial.materialsNeeded')}
               </h5>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {step.materialsNeeded.map((mat) => (
@@ -111,7 +113,7 @@ export function StepTutorial({ tutorial }: { tutorial: ProjectTutorial }) {
 
             <div>
               <h5 className="text-xs font-semibold uppercase tracking-wider text-[#55615B]">
-                Pontos de conferência
+                {t('tutorial.checkpoints')}
               </h5>
               <ul className="mt-2 space-y-1.5">
                 {step.checklist.map((item) => (
@@ -139,10 +141,10 @@ export function StepTutorial({ tutorial }: { tutorial: ProjectTutorial }) {
             onClick={() => setActiveIndex((i) => Math.max(0, i - 1))}
           >
             <ChevronLeft className="h-4 w-4" />
-            Etapa anterior
+            {t('tutorial.prevStep')}
           </Button>
           <span className="text-xs text-[#55615B]">
-            {completedSteps.length} de {total} marcadas
+            {completedSteps.length} {t('tutorial.of')} {total} {t('tutorial.markedOf')}
           </span>
           <Button
             type="button"
@@ -150,7 +152,7 @@ export function StepTutorial({ tutorial }: { tutorial: ProjectTutorial }) {
             disabled={activeIndex === total - 1}
             onClick={() => setActiveIndex((i) => Math.min(total - 1, i + 1))}
           >
-            Próxima etapa
+            {t('tutorial.nextStep')}
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div>

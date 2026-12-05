@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { Line } from '@react-three/drei'
+import { useTranslation } from 'react-i18next'
 import * as THREE from 'three'
 import { formatLength } from '@/lib/units'
 import type { UnitSystem } from '@/types/project'
@@ -13,21 +14,21 @@ interface LabelSpriteProps {
 function LabelSprite({ text, bg, position }: LabelSpriteProps) {
   const texture = useMemo(() => {
     const canvas = document.createElement('canvas')
-    canvas.width = 320
-    canvas.height = 80
+    canvas.width = 340
+    canvas.height = 84
     const ctx = canvas.getContext('2d')
     if (ctx) {
-      ctx.clearRect(0, 0, 320, 80)
+      ctx.clearRect(0, 0, 340, 84)
       ctx.fillStyle = bg
       ctx.beginPath()
-      ctx.roundRect(12, 12, 296, 56, 16)
+      ctx.roundRect(12, 12, 316, 60, 16)
       ctx.fill()
 
       ctx.fillStyle = '#FFFFFF'
       ctx.font = '600 28px "JetBrains Mono", monospace'
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
-      ctx.fillText(text, 160, 41)
+      ctx.fillText(text, 170, 43)
     }
     const tex = new THREE.CanvasTexture(canvas)
     tex.colorSpace = THREE.SRGBColorSpace
@@ -41,7 +42,7 @@ function LabelSprite({ text, bg, position }: LabelSpriteProps) {
   }, [texture])
 
   return (
-    <sprite position={position} scale={[1.15, 0.29, 1]}>
+    <sprite position={position} scale={[1.18, 0.29, 1]}>
       <spriteMaterial map={texture} transparent depthTest={false} />
     </sprite>
   )
@@ -62,7 +63,13 @@ export function DimensionGuides3D({
   unit,
   visible,
 }: DimensionGuides3DProps) {
+  const { i18n } = useTranslation()
   if (!visible) return null
+
+  const lang = i18n.language?.slice(0, 2) || 'pt'
+  const lenPrefix = lang === 'pt' ? 'C' : 'L'
+  const widPrefix = lang === 'en' ? 'W' : lang === 'es' ? 'A' : 'L'
+  const hgtPrefix = 'H'
 
   const hx = lengthM / 2
   const hz = widthM / 2
@@ -96,7 +103,7 @@ export function DimensionGuides3D({
         lineWidth={1.2}
       />
       <LabelSprite
-        text={`C: ${formatLength(lengthM, unit)}`}
+        text={`${lenPrefix}: ${formatLength(lengthM, unit)}`}
         bg="#1B4332"
         position={[0, 0.22, hz + offset + 0.16]}
       />
@@ -127,7 +134,7 @@ export function DimensionGuides3D({
         lineWidth={1.2}
       />
       <LabelSprite
-        text={`L: ${formatLength(widthM, unit)}`}
+        text={`${widPrefix}: ${formatLength(widthM, unit)}`}
         bg="#8B5E3C"
         position={[hx + offset + 0.16, 0.22, 0]}
       />
@@ -142,7 +149,7 @@ export function DimensionGuides3D({
         lineWidth={1.8}
       />
       <LabelSprite
-        text={`H: ${formatLength(heightM, unit)}`}
+        text={`${hgtPrefix}: ${formatLength(heightM, unit)}`}
         bg="#2D6A4F"
         position={[-hx - offset - 0.12, heightM / 2, -hz]}
       />

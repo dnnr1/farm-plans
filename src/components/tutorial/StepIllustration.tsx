@@ -1,9 +1,12 @@
+import { useTranslation } from 'react-i18next'
 import type { TutorialIllustrationType } from '@/types/project'
 
 export function StepIllustration({ type }: { type: TutorialIllustrationType }) {
+  const { t } = useTranslation()
+
   return (
     <div className="overflow-hidden rounded-xl border border-[#E5E0D5] bg-[#FAF9F5]">
-      <svg viewBox="0 0 280 150" className="h-auto w-full" role="img" aria-label={`Ilustração etapa ${type}`}>
+      <svg viewBox="0 0 280 150" className="h-auto w-full" role="img" aria-label={`${t('tutorial.step')} ${type}`}>
         <rect width="280" height="150" fill="#F7F5EE" />
         <line x1="20" y1="125" x2="260" y2="125" stroke="#8B5E3C" strokeWidth="2" />
 
@@ -16,7 +19,7 @@ export function StepIllustration({ type }: { type: TutorialIllustrationType }) {
               <rect key={x} x={x - 3} y="60" width="6" height="22" fill="#8B5E3C" />
             ))}
             <text x="140" y="45" textAnchor="middle" fontSize="10" fill="#1B4332" fontWeight="600">
-              Demarcação e esquadro
+              {t('tutorial.siteCheck')}
             </text>
           </g>
         )}

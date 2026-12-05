@@ -7,6 +7,7 @@ export const CATEGORIES: CategoryInfo[] = [
     englishTitle: 'Chicken Coops',
     description: 'Estruturas compactas, familiares e móveis com ninhos, poleiros e piquete telado.',
     animalType: 'chicken',
+    modelKey: 'chicken-coop-compact',
   },
   {
     id: 'poultry-aviaries',
@@ -14,6 +15,7 @@ export const CATEGORIES: CategoryInfo[] = [
     englishTitle: 'Poultry Aviaries',
     description: 'Módulos amplos e ventilados para criação coletiva com corredores de manejo.',
     animalType: 'poultry',
+    modelKey: 'poultry-aviary-modular',
   },
   {
     id: 'duck-houses',
@@ -21,6 +23,7 @@ export const CATEGORIES: CategoryInfo[] = [
     englishTitle: 'Duck Houses',
     description: 'Piso drenante ao nível do solo, rampa suave e proteção reforçada contra umidade.',
     animalType: 'duck',
+    modelKey: 'duck-house',
   },
   {
     id: 'pig-pens',
@@ -28,6 +31,7 @@ export const CATEGORIES: CategoryInfo[] = [
     englishTitle: 'Pig Pens',
     description: 'Baias robustas com base em concreto, setor de alimentação e drenagem conceitual.',
     animalType: 'pig',
+    modelKey: 'pig-shelter',
   },
   {
     id: 'quail-houses',
@@ -35,6 +39,7 @@ export const CATEGORIES: CategoryInfo[] = [
     englishTitle: 'Quail Houses',
     description: 'Compartimentos modulares em níveis com tela fina e corredor de arraçoamento.',
     animalType: 'quail',
+    modelKey: 'quail-aviary',
   },
   {
     id: 'rabbit-hutches',
@@ -42,6 +47,7 @@ export const CATEGORIES: CategoryInfo[] = [
     englishTitle: 'Rabbit Hutches',
     description: 'Módulos elevados ventilados com ninho reservado e portas frontais de fácil acesso.',
     animalType: 'rabbit',
+    modelKey: 'rabbit-hutch-elevated',
   },
   {
     id: 'farm-buildings',
@@ -49,5 +55,6 @@ export const CATEGORIES: CategoryInfo[] = [
     englishTitle: 'Farm Buildings',
     description: 'Estruturas multiuso para armazenagem de ferramentas, insumos e bancada de apoio.',
     animalType: 'general',
+    modelKey: 'farm-shed-utility',
   },
 ]

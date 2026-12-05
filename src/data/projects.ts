@@ -127,7 +127,7 @@ export const PROJECTS: Project[] = [
       areaM2: 10.8,
       wallHeightM: 1.75,
       floorElevationM: 0.4,
-      roofPitchDeg: 22,
+      roofPitchDeg: 12,
       zones: [
         {
           id: 'shelter',
@@ -158,7 +158,7 @@ export const PROJECTS: Project[] = [
         { code: 'B1', name: 'Pórtico principal em madeira', dimensionsM: '4,50 × 2,40 × 2,35 m', material: 'Viga 7×10 cm' },
         { code: 'B2', name: 'Módulo de 4 ninhos removíveis', dimensionsM: '1,30 × 0,40 × 0,42 m', material: 'Compensado 15 mm' },
         { code: 'B3', name: 'Escada de poleiros (3 níveis)', dimensionsM: '2,10 × 0,85 × 0,90 m', material: 'Sarrafo 5×4 cm' },
-        { code: 'B4', name: 'Porta de manutenção humana', dimensionsM: '0,80 × 1,75 m', material: 'Madeira + tela' },
+        { code: 'B4', name: 'Porta de manutenção humana', dimensionsM: '0,80 × 1,72 m', material: 'Madeira + tela' },
       ],
     },
     tools: [
@@ -221,7 +221,7 @@ export const PROJECTS: Project[] = [
       areaM2: 4.8,
       wallHeightM: 0.95,
       floorElevationM: 0.05,
-      roofPitchDeg: 18,
+      roofPitchDeg: 9,
       zones: [
         {
           id: 'shelter',
@@ -313,7 +313,7 @@ export const PROJECTS: Project[] = [
       areaM2: 6.8,
       wallHeightM: 1.15,
       floorElevationM: 0.12,
-      roofPitchDeg: 16,
+      roofPitchDeg: 14,
       zones: [
         {
           id: 'shelter',
@@ -416,8 +416,8 @@ export const PROJECTS: Project[] = [
       heightM: 2.4,
       areaM2: 16.0,
       wallHeightM: 1.9,
-      floorElevationM: 0.15,
-      roofPitchDeg: 14,
+      floorElevationM: 0.12,
+      roofPitchDeg: 10,
       zones: [
         {
           id: 'shelter',
@@ -425,9 +425,9 @@ export const PROJECTS: Project[] = [
           xRatio: 0,
           yRatio: 0,
           wRatio: 0.5,
-          hRatio: 0.62,
+          hRatio: 0.64,
           lengthM: 2.5,
-          widthM: 1.98,
+          widthM: 2.04,
           tone: 'shelter',
           description: 'Área seca de descanso com parede corta-vento e cobertura integral.',
         },
@@ -437,9 +437,9 @@ export const PROJECTS: Project[] = [
           xRatio: 0.5,
           yRatio: 0,
           wRatio: 0.5,
-          hRatio: 0.62,
+          hRatio: 0.64,
           lengthM: 2.5,
-          widthM: 1.98,
+          widthM: 2.04,
           tone: 'shelter',
           description: 'Segunda baia independente para separação por lote ou peso.',
         },
@@ -447,13 +447,13 @@ export const PROJECTS: Project[] = [
           id: 'service',
           label: 'Área de alimentação e drenagem',
           xRatio: 0,
-          yRatio: 0.62,
+          yRatio: 0.64,
           wRatio: 1,
-          hRatio: 0.38,
+          hRatio: 0.36,
           lengthM: 5.0,
-          widthM: 1.22,
+          widthM: 1.16,
           tone: 'service',
-          description: 'Corredor frontal com cocho linear, portinholas e canaleta de escoamento.',
+          description: 'Corredor frontal com cocho linear na divisa, portinholas e canaleta de escoamento.',
         },
       ],
       components: [
@@ -521,7 +521,7 @@ export const PROJECTS: Project[] = [
       areaM2: 3.64,
       wallHeightM: 1.7,
       floorElevationM: 0.35,
-      roofPitchDeg: 15,
+      roofPitchDeg: 13,
       zones: [
         {
           id: 'shelter',

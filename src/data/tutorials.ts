@@ -212,7 +212,7 @@ export const TUTORIALS: Record<string, ProjectTutorial> = {
         'Fechar o compartimento superior traseiro com compensado fino 10 mm para reduzir peso, deixando abertura inferior de acesso ao pasto.',
       wallsMaterials: ['Compensado 10 mm', 'Sarrafos de acabamento'],
       roofDesc:
-        'Fixar as chapas leves sobre o módulo do abrigo e parte frontal com inclinação de 18°, garantindo sombra e proteção contra chuva.',
+        'Fixar as chapas leves sobre o módulo do abrigo e parte frontal com inclinação de 9°, garantindo sombra e proteção contra chuva.',
       roofMaterials: ['Chapas metálicas leves', 'Arruelas de vedação'],
       doorsDesc:
         'Envolver a área de pastejo (2,00 × 1,50 m) com tela hexagonal, instalar tampa superior de acesso e montar o eixo traseiro com as duas rodas Ø 40 cm e alças frontais.',
@@ -242,7 +242,7 @@ export const TUTORIALS: Record<string, ProjectTutorial> = {
         'Fechar as paredes inferiores do abrigo preservando uma faixa contínua de ventilação de 15 cm logo abaixo do telhado, protegida com tela contra predadores.',
       wallsMaterials: ['Tábuas impermeabilizadas', 'Tela fina para fresta de ventilação'],
       roofDesc:
-        'Instalar o telhado de 6 folhas com inclinação de 16° e beirais generosos de 30 cm em todas as faces para proteger as áreas de ventilação contra chuva.',
+        'Instalar o telhado de 6 folhas com inclinação de 14° e beirais generosos de 30 cm em todas as faces para proteger as áreas de ventilação contra chuva.',
       roofMaterials: ['Telhas onduladas 95×240 cm', 'Fixadores com vedação'],
       doorsDesc:
         'Instalar a porta ampla de acesso traseiro para lavagem e o cercamento externo em tela soldada, além da portinhola baixa frontal para os patos.',
@@ -266,13 +266,13 @@ export const TUTORIALS: Record<string, ProjectTutorial> = {
         'Executar fôrma de 5,00 × 3,20 m e concretar base de 12 cm de espessura com caimento conceitual suave em direção à canaleta frontal de drenagem e limpeza.',
       baseMaterials: ['Concreto estrutural', 'Madeira para fôrma', 'Canaleta moldada'],
       frameDesc:
-        'Levantar as muretas de blocos de concreto até 1,05 m formando as duas baias (2,50 × 1,98 m cada) e fixar os pilares de madeira 8×16 cm nos chumbadores até 2,40 m.',
+        'Levantar as muretas de blocos de concreto até 1,05 m formando as duas baias (2,50 × 2,04 m cada) e fixar os pilares de madeira 8×16 cm nos chumbadores até 2,40 m.',
       frameMaterials: ['Blocos de concreto 14×19×39 cm', 'Pilares e vigas 8×16 cm', 'Chumbadores'],
       wallsDesc:
         'Rebocar internamente as muretas das baias para facilitar limpeza e montar o fechamento superior parcial contra ventos frios na face traseira.',
       wallsMaterials: ['Argamassa de revestimento', 'Tábuas pesadas de fechamento'],
       roofDesc:
-        'Instalar as vigas inclinadas (14°) e fixar as 10 telhas de cobertura garantindo sombreamento integral sobre as duas baias e sobre o cocho frontal.',
+        'Instalar as vigas inclinadas (10°) e fixar as 10 telhas de cobertura garantindo sombreamento integral sobre as duas baias e sobre o cocho frontal.',
       roofMaterials: ['Telhas 110×244 cm', 'Terças de madeira', 'Parafusos de fixação'],
       doorsDesc:
         'Montar os dois portões frontais reforçados com tábuas de 3,0 cm e ferragens pesadas ligando as baias ao corredor de manejo.',
@@ -302,7 +302,7 @@ export const TUTORIALS: Record<string, ProjectTutorial> = {
         'Fechar o painel traseiro e as laterais expostas com compensado naval 12 mm para proteção contra correntes de ar, mantendo a frente aberta para tela e comedouros.',
       wallsMaterials: ['Compensado naval 12 mm', 'Parafusos para madeira'],
       roofDesc:
-        'Fixar a cobertura superior inclinada a 15° combinando telha opaca e uma faixa translúcida protegida para iluminação natural suave.',
+        'Fixar a cobertura superior inclinada a 13° combinando telha opaca e uma faixa translúcida protegida para iluminação natural suave.',
       roofMaterials: ['Telhas opacas e translúcida', 'Fixadores com vedação'],
       doorsDesc:
         'Aplicar a tela soldada de malha fina (12×12 mm) em todas as frentes, divisórias e portas articuladas individuais de cada compartimento.',
